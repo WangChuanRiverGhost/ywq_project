@@ -1,5 +1,6 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.orm import sessionmaker
 
 class Base(DeclarativeBase):
     pass
@@ -10,3 +11,6 @@ engine = create_engine(
     pool_size=5,
     max_overflow=10
 )
+
+Session = sessionmaker(bind=engine)  # 创建会话
+session = Session()  # 创建会话实例

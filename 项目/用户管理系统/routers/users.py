@@ -23,6 +23,7 @@ def create_access_token(user_id: int, expires_minutes: int = 30) -> str: # 生�
     token = jwt.encode(payload, SECRET_KEY,algorithm=ALGORITHM)
 
     return token
+
 # 验证JWT是否为期望值
 def decode_token(token: str) -> dict:
     try:
@@ -32,6 +33,7 @@ def decode_token(token: str) -> dict:
         raise HTTPException(status_code=401, detail="token 已过期")
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="token 无效")
+        
 # 检查客户端是否传入token，是则进行校验，校验通过则返回用户id
 def get_current_user(authorization: str = Header(None)) -> int: # 如果没有返回异常则返回用户id
     if not authorization or not authorization.startswith("Bearer "): # 检查客户端是否传入token

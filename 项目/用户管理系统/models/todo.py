@@ -7,4 +7,3 @@ class Todo(Base):
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
     title = Column(String(200), nullable=False)
     done = Column(Boolean, default=False)
-    user_id = Column(Integer, ForeignKey("users.id"),nullable=True) 

@@ -1,4 +1,4 @@
-from crud.db_helper import DBHelper
+from crud import DBHelper
 
 class TaskManager:
 
