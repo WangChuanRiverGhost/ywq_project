@@ -23,7 +23,7 @@ def get_user_by_username(db:session,username:str):  # 根据用户输入的用�
 # Todo CRUD
 
 '''增'''
-def create_todo(db:session,todo:ToDoInDB):  # 增加代办
+def create_Todo(db:session,todo:ToDoInDB):  # 增加代办
     todo_db = Todo(title=todo.title,done=todo.status)
     db.add(todo_db)
     db.commit()
@@ -31,7 +31,7 @@ def create_todo(db:session,todo:ToDoInDB):  # 增加代办
     return todo_db
 
 '''删'''
-def delete_todo(db:session,del_id:int):  # 按id删除代办
+def del_todo(db:session,del_id:int):  # 按id删除代办
     del_todo = get_todo_by_id(db=db,select_id=del_id)
     if not del_todo:
         return None
@@ -40,7 +40,7 @@ def delete_todo(db:session,del_id:int):  # 按id删除代办
     return del_todo
 
 '''改'''
-def update_todo(db:session,update_todo:ToDoUPdate):  # 修改代办：改标题/状态/都改
+def update_Todo(db:session,update_todo:ToDoUPdate):  # 修改代办：改标题/状态/都改
     todo = get_todo_by_id(db, update_todo.todo_id)
     if not todo:
         return None
@@ -61,7 +61,7 @@ def get_todo_by_id(db:session,select_id:int):  # 按id查某一条代办
 
 def get_todo_by_status(db:session,status:int):  # 按状态查代办列表
     if status == 1:
-        return db.query(Todo).filter(Todo.done=="已完成").first()
+        return db.query(Todo).filter(Todo.done=="已完成").all()
     else:
-        return db.query(Todo).filter(Todo.done=="未完成").first()
+        return db.query(Todo).filter(Todo.done=="未完成").all()
 

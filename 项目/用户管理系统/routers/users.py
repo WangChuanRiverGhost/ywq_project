@@ -1,13 +1,22 @@
 from hmac import new
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter,HTTPException,Depends, Header
+from fastapi import APIRouter,HTTPException,Depends, Header, HTTPException
 from passlib.context import CryptContext
 import hashlib,jwt
+from database import session
+from crud import get_user_by_username, create_user
 
 from schemas.user import UserBase,UserCreate, UserLogin
 
 class LengthPasswordError(HTTPException):
     pass
+
+def get_db():
+    db = session
+    try:
+        yield db
+    finally:
+        db.close()
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -33,7 +42,7 @@ def decode_token(token: str) -> dict:
         raise HTTPException(status_code=401, detail="token 已过期")
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="token 无效")
-        
+
 # 检查客户端是否传入token，是则进行校验，校验通过则返回用户id
 def get_current_user(authorization: str = Header(None)) -> int: # 如果没有返回异常则返回用户id
     if not authorization or not authorization.startswith("Bearer "): # 检查客户端是否传入token
@@ -44,12 +53,11 @@ def get_current_user(authorization: str = Header(None)) -> int: # 如果没有�
 
 router = APIRouter(prefix="/users", tags=["用户"])
 
-users_db = []
 
 @router.post("/register")
-def create_user(user: UserCreate):
+def create_user(user: UserCreate,db = Depends(get_db)):
     # 重名校验
-    if any(u["username"] == user.username for u in users_db):
+    if get_user_by_username(db, user.username):
         raise HTTPException(status_code=400, detail="用户名已存在")
     # 用户密码长度校验
     if len(user.password) >= 8 and len(user.password) <= 15:
@@ -58,23 +66,18 @@ def create_user(user: UserCreate):
         raise LengthPasswordError(status_code=400,detail="密码长度不符合要求,需要大于7位并小于16位")
     # 用户密码加密
     hashed = pwd_context.hash(user.password)
-    new_id = len(users_db)+1
+    # 用户模型的密码修改
+    user.password = hashed
     # 存入用户信息
-    user_in_db = {
-        "id": new_id,
-        "username": user.username,
-        "hashed_password": hashed,
-        "email": user.email,
-    }
-    users_db.append(user_in_db)
+    new_user = create_user(db=db,user=user)
     # 把信息返回给前端
-    return {"id": new_id, "username": user.username}
+    return {"id": new_user.id, "username": new_user.username}
 
 @router.post("/login")
-def login_user(user: UserLogin):
+def login_user(user: UserLogin,db=Depends(get_db)):
 
     # 查找用户名
-    found = next((u for u in users_db if u["username"] == user.username), None)
+    found = get_user_by_username(db=db,username=user.username)
 
     # 验证是否存在该用户
     if not found:
