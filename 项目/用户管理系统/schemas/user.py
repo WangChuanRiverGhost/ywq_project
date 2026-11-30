@@ -17,6 +17,5 @@ class UserLogin(UserBase):
 
 # 存数据库
 class UserInDB(UserBase):
-    user_id: int
     hashed_password: str
     email: Optional[str] = None

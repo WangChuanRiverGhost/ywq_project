@@ -1,18 +1,19 @@
+import email
 from hmac import new
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter,HTTPException,Depends, Header, HTTPException
 from passlib.context import CryptContext
 import hashlib,jwt
-from database import session
-from crud import get_user_by_username, create_user
+from database import SessionLocal
+from crud import get_user_by_username, create_User
 
-from schemas.user import UserBase,UserCreate, UserLogin
+from schemas.user import UserBase,UserCreate, UserInDB, UserLogin
 
 class LengthPasswordError(HTTPException):
     pass
 
 def get_db():
-    db = session
+    db = SessionLocal()
     try:
         yield db
     finally:
@@ -60,16 +61,12 @@ def create_user(user: UserCreate,db = Depends(get_db)):
     if get_user_by_username(db, user.username):
         raise HTTPException(status_code=400, detail="用户名已存在")
     # 用户密码长度校验
-    if len(user.password) >= 8 and len(user.password) <= 15:
-        pass
-    else:
-        raise LengthPasswordError(status_code=400,detail="密码长度不符合要求,需要大于7位并小于16位")
+    if len(user.password) < 8 or len(user.password) > 15:
+        raise LengthPasswordError(status_code=400,detail="密码长度不符合要求,需要大于7位并小于16位")   
     # 用户密码加密
     hashed = pwd_context.hash(user.password)
-    # 用户模型的密码修改
-    user.password = hashed
     # 存入用户信息
-    new_user = create_user(db=db,user=user)
+    new_user = create_User(db=db,user=UserInDB(username=user.username,hashed_password=hashed,email=user.email))
     # 把信息返回给前端
     return {"id": new_user.id, "username": new_user.username}
 
@@ -84,10 +81,10 @@ def login_user(user: UserLogin,db=Depends(get_db)):
         raise HTTPException(status_code=401, detail="用户名或密码错误")
 
     # 验证密码是否和加密后相同
-    if not pwd_context.verify(user.password, found["hashed_password"]):
+    if not pwd_context.verify(user.password, found.hashed_password):
         raise HTTPException(status_code=401, detail="用户名或密码错误")
     
-    token = create_access_token(found["id"])
+    token = create_access_token(found.id)
     # 返回token
     return {"message": "登录成功", "username": user.username,"access_token": token, "token_type": "bearer"}
 
