@@ -11,7 +11,7 @@ HEADERS = {
     "cnstock-client-type": "01", 
     "Accept": "application/json", 
     "referer":"https://www.cnstock.com/",
-    "Cookie": "Hm_lvt_0af9eb67ddb11a05f2e2a70e3db99f9e=1796030631,1796173657; HMACCOUNT=22BEAD0945EC13EE; Hm_lpvt_0af9eb67ddb11a05f2e2a70e3db99f9e=1796206520; tfstk=g_U-_LwQwtXo8x7fBUjmXnaUQCfcSiVyZ8P6-vDkA-eY15JoATPndXwbL4mCU44LH4z0qeDlU2FQI2BGINbga7uqROXgcisXR2GC-vsmVD0K0z6GINb0a7uERO0oyqA6DXkjNXGIFshjsXuBVYwIhmGssLgIRJ1AMXkjd2gQdS1xTxMIR2wId8d-KQMpJJPzwSx0UxLBRrh5LAN-Hjl4kbn-CNkvR74xw0H_NPoSYzlbornimBjZl5r0Fj3Oo3g_MkwTfJSM04FQVJoYUt-xnoazOviJOFFY67ZslyfB_mej9cgIDBTQM4kLBz315Kh4c7qQz8dpRbzuSDHZD6TExqaiflwJT1PjPXwEbyXwzYNQ_PriWZxS5SEQBkIPEP49MDpiBXx5MsKeY0GqCBHBG27YA6cxIsxDYHomgjHGMsKeY0GqMAfDmH-Emj5.."  # 新增
+    "Cookie": "acw_sc__v2=1234cf0d46-fceb5ecb4aac54ee4d5e31aeb0706ce03166cbf5422a19155e; Hm_lvt_0af9eb67ddb11a05f2e2a70e3db99f9e=1796030631,1796173657,1796281585,1796282828; HMACCOUNT=22BEAD0945EC13EE; blackAndWhiteMode=0; tfstk=gKCsf8OvCcm1rOaTDczUFxLPqkOffyPPXqTArZhZkCdtDmQJY1J2bnSXcGKF_h7w6nsfYMtw3oUMkIsNvhnvXfnKJEO9nO-2bnOfogaU47PPSNAD9urzaD2QKQRDDSRYLBK2p6Z047PPWdoI0_EPbdZa4EYvMFpvk2UBPU39MjpTRHLXrxnODIUQRUYxBfdxMHnpoHKvMIIAJyTDvFdvMiQLREDLAkT3ChQ_tV-Ug8cwDNKIMjCLidt5WxlxM6T6CsQ9AOWNOF962KuSsX1OYZCNspqS2IbFFi6Am8kH1ZB96U7g1XORW95X8szqhhIGOwCpd4GWGOI1HLXQZYv9hh6d6pgxMwAfBL6fflMMXOSBEepKl7YF4HQG69amvNIyfCLpL7U5JKBFsLfavfORENRNHi2rKC_ABBsPZb-7qdMjRLcXR3zQRxDDGcEx7BtujMJ9-e5zRyisndLHR3zQRxDDBeYFayaIfxf..; acw_tc=76b20f7917962834002227646e01b858dea747243ec377a676a585060198ef; Hm_lpvt_0af9eb67ddb11a05f2e2a70e3db99f9e=1796283400"  # 新增
 }
 timestamp = time.time()
 def scrape_list_html(url,payload):  # 抓取列表页
@@ -53,7 +53,8 @@ def get_urls(num):  # 选定请求次数，获取要请求的url列表
         result = parse_list_json(list_json,news_url)  # 解析json数据，把路径添加到路径列表中，返回startTime
 
         payload["pageNum"] += 1  # 修改页码
-        payload["startTime"] = result  # 修改startTime
+        payload["startTime"] = result  # 修改startTime    
+        time.sleep(3)
 
     return news_url
 
@@ -111,8 +112,13 @@ def parse_news_html(html):  # 解析html代码
 
 if __name__ == "__main__":
 
+    news = []
     urls = get_urls(2)
     for url in urls:
         new_url = url.replace("://m.", "://www.")
+        print(f'当前请求路径：{new_url}')
         text = scrape_html(new_url)
-        parse_news_html(text)
+        new = parse_news_html(text)
+        news.append(new)
+        time.sleep(3)
+    print(news)
