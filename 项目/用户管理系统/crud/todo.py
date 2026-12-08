@@ -5,18 +5,6 @@ from schemas.todo import ToDoInDB,ToDoUPdate  # 导入代办数据模型
 from database import SessionLocal
 
 db = SessionLocal()
-# User CRUD
-'''增'''
-def create_User(user:UserInDB,db=db):  # 创建新用户：输入一个用户模型，存入数据库
-    user_db = User(username=user.username,hashed_password=user.hashed_password,email=user.email)
-    db.add(user_db)
-    db.commit()
-    db.refresh(user_db)
-    return user_db
-    
-'''查'''
-def get_user_by_username(username:str,db=db):  # 根据用户输入的用户名查用户：用于注册时查重以及登录验证
-    return db.query(User).filter(User.username==username).first()
 
 # Todo CRUD
 
@@ -39,12 +27,12 @@ def del_todo(del_id:int,db=db):  # 按id删除代办
 
 '''改'''
 def update_Todo(update_todo:ToDoUPdate,db=db):  # 修改代办：改标题/状态/都改
-    todo = get_todo_by_id(db, update_todo.todo_id)
+    todo = get_todo_by_id(select_id=update_todo.todo_id, db=db)
     if not todo:
         return None
-    if not update_todo.title:
+    if update_todo.title:
         todo.title = update_todo.title
-    if not update_todo.status:
+    if update_todo.status:
         todo.done = update_todo.status
     db.commit()
     db.refresh(todo)

@@ -1,9 +1,7 @@
 import time
-from unittest import result
 from bs4 import BeautifulSoup
 from requests.exceptions import RequestException,ConnectionError,Timeout,HTTPError
 import requests,json
-
 
 url = "https://api.cnstock.com/fastNews/www/page"
 HEADERS = {
@@ -113,20 +111,4 @@ def parse_news_html(html):  # 解析html代码
 
 if __name__ == "__main__":
 
-    news = []  # news表数据
-    items = []  # crawler表数据
-    urls = get_urls(1)
-    for url in urls:
-        new_url = url.replace("://m.", "://www.")
-        print(f'当前请求路径：{new_url}')
-        text = scrape_html(new_url)
-        new = parse_news_html(text)
-        news.append(new)
-        item = {
-            'title':new['title'],
-            'url':url,
-            'source':'https://www.cnstock.com/fastNews/10004'
-        }
-        items.append(item)
-        time.sleep(5)
-    print(save_items(items))
+    pass

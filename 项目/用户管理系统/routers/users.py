@@ -1,11 +1,10 @@
 import email
-from hmac import new
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter,HTTPException,Depends, Header, HTTPException
+from fastapi import APIRouter,HTTPException,Depends, Header
 from passlib.context import CryptContext
-import hashlib,jwt
+import jwt
 from database import SessionLocal
-from crud import get_user_by_username, create_User
+from crud.user import get_user_by_username, create_User
 
 from schemas.user import UserBase,UserCreate, UserInDB, UserLogin
 
@@ -58,7 +57,7 @@ router = APIRouter(prefix="/users", tags=["用户"])
 @router.post("/register")
 def create_user(user: UserCreate,db = Depends(get_db)):
     # 重名校验
-    if get_user_by_username(db, user.username):
+    if get_user_by_username(username=user.username, db=db):
         raise HTTPException(status_code=400, detail="用户名已存在")
     # 用户密码长度校验
     if len(user.password) < 8 or len(user.password) > 15:

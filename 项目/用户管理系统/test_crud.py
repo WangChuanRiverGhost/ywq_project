@@ -1,9 +1,9 @@
 from database import SessionLocal          # 用 SessionLocal 建会话，而不是直接 import session
-from crud import (
-    create_user, get_user_by_username,
+from crud.todo import (
     create_Todo, del_todo, update_Todo,
     get_all_todos, get_todo_by_id, get_todo_by_status,
 )
+from crud.user import create_User, get_user_by_username,
 from schemas.user import UserInDB
 from schemas.todo import ToDoInDB, ToDoUPdate
 

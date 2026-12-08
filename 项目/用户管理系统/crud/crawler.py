@@ -8,6 +8,7 @@ db = SessionLocal()
 # Crawler CRUD
 '''增'''
 def save_crawler(crawler:Crawler,db=db):
+
     try:
         crawer_db = CrawlerData(title=crawler.title,url=crawler.url,source=crawler.source)
         db.add(crawer_db)
@@ -19,31 +20,32 @@ def save_crawler(crawler:Crawler,db=db):
         return False
 
 '''查'''
-def get_all_crawler(db=db):  # 查询所有数据
-    return db.query(CrawlerData).all()
-
-
-def save_items(items: list) -> dict:
+def get_crawler(column,keyword,page_num=0,size=None,db=db):  # 查询所有数据
     
-    total_start = len(get_all_crawler())  # 记录起始数据库数据总数
-    skipped = 0  # 记录跳过的数量
+    query = db.query(CrawlerData)
 
-    for item in items:
+    if keyword and column:
+    
+        allowed_columns = {
+            "title": CrawlerData.title
+        }
 
-        crawler = Crawler(
-            title=item['title'],
-            url=item['url'],
-            source=item['source']
-        )  # 构建crawler模型
+        if column not in allowed_columns:
+            raise ValueError(f"不支持按 {column} 字段查询")
+        
+        target_column = allowed_columns[column]
 
-        if not save_crawler(crawler):
-            skipped += 1
+        query = query.filter(target_column.like(f'%{keyword}%'))
 
-    total_end = len(get_all_crawler())  # 记录添加结束后数据库数据总数
+    if size is not None:
+        page_num = max(1, page_num)
+        page = (page_num - 1) * size
+        query = query.offset(page).limit(size)
 
-    inserted = total_end - total_start
+    return query.all()
 
-    data = {"total": total_end, "inserted": inserted, "skipped": skipped}
 
-    return data
+
+
+
 

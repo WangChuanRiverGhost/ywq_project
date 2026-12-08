@@ -1,6 +1,6 @@
-from fastapi import APIRouter,Depends, HTTPException
+from fastapi import APIRouter,Depends
 from database import SessionLocal
-from crud import get_all_todos, get_todo_by_id,get_todo_by_status, create_Todo, update_Todo, del_todo
+from crud.todo import get_all_todos, get_todo_by_id,get_todo_by_status, create_Todo, update_Todo, del_todo
 
 from schemas.todo import ToDoInDB, ToDoUPdate  # 导入todo的pydantic模型（用于用户输入检测）
 
