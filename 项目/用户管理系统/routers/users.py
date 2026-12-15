@@ -8,6 +8,9 @@ from crud.user import get_user_by_username, create_User
 
 from schemas.user import UserBase,UserCreate, UserInDB, UserLogin
 
+class UserNameNoneError(HTTPException):
+    pass
+
 class LengthPasswordError(HTTPException):
     pass
 
@@ -53,15 +56,17 @@ def get_current_user(authorization: str = Header(None)) -> int: # 如果没有�
 
 router = APIRouter(prefix="/users", tags=["用户"])
 
-
 @router.post("/register")
 def create_user(user: UserCreate,db = Depends(get_db)):
+    # 用户名为空校验
+    if user.username == "":
+        raise UserNameNoneError(status_code=422,detail='用户名为空')
     # 重名校验
     if get_user_by_username(username=user.username, db=db):
         raise HTTPException(status_code=400, detail="用户名已存在")
     # 用户密码长度校验
     if len(user.password) < 8 or len(user.password) > 15:
-        raise LengthPasswordError(status_code=400,detail="密码长度不符合要求,需要大于7位并小于16位")   
+        raise LengthPasswordError(status_code=422,detail="密码长度不符合要求,需要大于7位并小于16位")   
     # 用户密码加密
     hashed = pwd_context.hash(user.password)
     # 存入用户信息
@@ -77,7 +82,7 @@ def login_user(user: UserLogin,db=Depends(get_db)):
 
     # 验证是否存在该用户
     if not found:
-        raise HTTPException(status_code=401, detail="用户名或密码错误")
+        raise HTTPException(status_code=404, detail="用户名不存在")
 
     # 验证密码是否和加密后相同
     if not pwd_context.verify(user.password, found.hashed_password):
@@ -87,6 +92,6 @@ def login_user(user: UserLogin,db=Depends(get_db)):
     # 返回token
     return {"message": "登录成功", "username": user.username,"access_token": token, "token_type": "bearer"}
 
-@router.get(f"/my-account")
+@router.get("/my-account")
 def read_me(user_id: int = Depends(get_current_user)): # 依赖函数
     return {"user_id": user_id}

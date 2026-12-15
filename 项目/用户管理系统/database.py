@@ -13,4 +13,3 @@ engine = create_engine(
 )
 
 SessionLocal = sessionmaker(bind=engine)  # 创建会话
-Session = SessionLocal()  # 创建会话实例

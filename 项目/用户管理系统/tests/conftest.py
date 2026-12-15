@@ -1,6 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 from main import app
+from database import SessionLocal
 
 @pytest.fixture(scope="session")
 def client():
@@ -24,3 +25,12 @@ def token(client, new_user):
         "password": new_user["password"],
     })
     return resp.json()["token"]
+
+@pytest.fixture
+def db():  # 获取数据库连接
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.rollback()
+        db.close()
