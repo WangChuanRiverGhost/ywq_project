@@ -6,7 +6,7 @@ class Base(DeclarativeBase):
     pass
 
 engine = create_engine(
-    "mysql+pymysql://root:qwqA1B2C3@localhost:3306/user_management_db?charset=utf8mb4",
+    "mysql+pymysql://root:qwqA1B2C3@localhost:3306/user_management_te_st?charset=utf8mb4",
     echo=True,
     pool_size=5,
     max_overflow=10

@@ -24,7 +24,7 @@ def get_crawler(column,keyword,page_num=0,size=None,db=db):  # 查询所有数�
     
     query = db.query(CrawlerData)
 
-    if keyword and column:
+    if keyword and column:  # keyword按关键字查询，column按字段查询
     
         allowed_columns = {
             "title": CrawlerData.title
@@ -37,7 +37,7 @@ def get_crawler(column,keyword,page_num=0,size=None,db=db):  # 查询所有数�
 
         query = query.filter(target_column.like(f'%{keyword}%'))
 
-    if size is not None:
+    if size is not None:  # size按页数查询，一页size条数据
         page_num = max(1, page_num)
         page = (page_num - 1) * size
         query = query.offset(page).limit(size)
