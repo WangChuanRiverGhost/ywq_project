@@ -2,11 +2,17 @@ import pytest
 from fastapi.testclient import TestClient
 from main import app
 from database import SessionLocal
+from sqlalchemy import delete
+from database import Base, engine
 
 @pytest.fixture(scope="session")
 def client():
     with TestClient(app) as c:
         yield c
+        with engine.begin() as conn:
+            for table in reversed(Base.metadata.sorted_tables):
+                conn.execute(delete(table))
+
 
 @pytest.fixture
 def new_user(client):

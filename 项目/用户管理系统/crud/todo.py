@@ -30,7 +30,7 @@ def update_Todo(update_todo:ToDoUPdate,db=db):  # 修改代办：改标题/状�
     todo = get_todo_by_id(select_id=update_todo.todo_id, db=db)
     if not todo:
         return None
-    if update_todo.title:
+    if update_todo.id:
         todo.title = update_todo.title
     if update_todo.status:
         todo.done = update_todo.status

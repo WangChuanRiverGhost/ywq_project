@@ -7,6 +7,7 @@ from service.persist_items import save_items  # 导入爬虫数据入库逻辑
 import crud.new as new_crud  # 导入新闻数据crud
 import crud.crawler as crawler_crud  # 导入爬虫数据crud
 from schemas.new import New
+from fastapi import HTTPException, status
 
 router = APIRouter(prefix='/crawler',tags=['爬虫'])
 
@@ -21,6 +22,11 @@ def get_db():
 @router.post("/run")
 def run_crawler(page:int,db=Depends(get_db)):
     
+    if page == 0:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="num 不能为 0",
+        )
     data = get_data(page)  # 获取新闻表数据和爬虫数据
 
     for item in data[0]:

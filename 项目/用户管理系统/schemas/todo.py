@@ -6,4 +6,5 @@ class ToDoInDB(BaseModel):
     status: str
 
 class ToDoUPdate(ToDoInDB):
+
     todo_id: int
