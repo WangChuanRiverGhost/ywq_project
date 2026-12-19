@@ -7,7 +7,7 @@ def test_checktodos_nodata(client):  # 边界：在todos没有数据时查空表
     assert resp.status_code == 200
     data = resp.json()
     assert 'message' in data
-    assert isinstance(data['message'],str)
+    assert isinstance(data['message'],list)
     assert data['message'] == []
 
 '''创建功能测试'''
@@ -43,10 +43,12 @@ def test_deltodo_exist(client,db):  # 正常：删除第三条数据，返回200
     
     assert resp.json() == {"message": "代办已删除"}
 
+    db.commit()
+
     todos = db.query(Todo).all()  # 查询数据数量
     assert len(todos) == 6  # 总数据为6条
     for todo in todos:    
-        assert todo['id'] != 3
+        assert todo.id != 3
 
 def test_deltodo_border(client,db):  # 边界：删除第一条数据，返回200，已删除，查到五条数据，且id为1的数据不在查到的数据中
 
@@ -59,7 +61,7 @@ def test_deltodo_border(client,db):  # 边界：删除第一条数据，返回20
     todos = db.query(Todo).all()  # 查询数据数量
     assert len(todos) == 5  # 总数据为6条
     for todo in todos:    
-        assert todo['id'] != 1
+        assert todo.id != 1
 
 def test_deltodo_not_exist(client):  # 异常：删除第十条数据（不存在的数据），返回404
     
@@ -68,18 +70,16 @@ def test_deltodo_not_exist(client):  # 异常：删除第十条数据（不存�
     assert resp.status_code == 404
 
 '''修改功能测试'''
-@pytest.mark.parametrize('todo_id',[2,4,7])
-def test_edittodo_status_done(client,db,todo_id):  # 正常：修改代办状态，返回200，查询id2、4、7的已完成数据条数为3
-    
-    resp = client.put(f'/todos/edit-todo/{todo_id}',json={'todo_id':todo_id,'status':'已完成'})
-
+@pytest.mark.parametrize('todo_id', [2,4,7])
+def test_edittodo_status_done(client, db, todo_id):
+    resp = client.put(f'/todos/edit-todo/{todo_id}',
+                      json={'todo_id': todo_id, 'status': '已完成'})
     assert resp.status_code == 200
-
     assert resp.json() == {"message": "修改完成"}
 
-    for i in (2,4,7):
-        todos = db.query(Todo).filter(Todo.done=="已完成" and Todo.id==i)  # 查询数据
-    assert len(todos) == 3
+    todo = db.query(Todo).filter(Todo.id == todo_id).first()
+    assert todo is not None
+    assert todo.done == "已完成"
 
 def test_edittodo_title(client,db):  # 正常：修改代办标题，返回200，查询id2的数据标题为洗脸
 
@@ -90,7 +90,7 @@ def test_edittodo_title(client,db):  # 正常：修改代办标题，返回200�
     assert resp.json() == {'message':'修改完成'}
 
     todo = db.query(Todo).filter(Todo.id==2).first()  # 查找修改的数据
-    assert todo['title'] == '洗脸'
+    assert todo.title == '洗脸'
 
 def test_edittodo_titleadone(client,db):  # 正常：修改代办标题和状态，返回200，查询id2的数据标题为梳头，状态为未完成
 
@@ -101,7 +101,7 @@ def test_edittodo_titleadone(client,db):  # 正常：修改代办标题和状态
     assert resp.json() == {'message':'修改完成'}
 
     todo = db.query(Todo).filter(Todo.id==2).first()  # 查找修改的数据
-    assert todo['title'] == '梳头' and todo['done'] == '未完成'
+    assert todo.title == '梳头' and todo.done == '未完成'
 
 def test_edittodo_noexist(client):  # 异常：修改不存在的数据，返回404
 
@@ -153,7 +153,7 @@ def test_checktodos_finish(client):  # 正常：查询已完成代办，返回20
     assert len(data['message']) == 2
 
 def test_checktodos_id(client):  # 正常：查询id为2的代办数据，返回200，字典，代办名称为梳头
-    resp = client.get('/todos/check-todoid',json={'id':2})
+    resp = client.get('/todos/check-todoid',params={'id':2})
 
     assert resp.status_code == 200
 
@@ -164,14 +164,14 @@ def test_checktodos_id(client):  # 正常：查询id为2的代办数据，返回
     assert data['message']['title'] == '梳头'
 
 def test_checktodos_noexistid(client):  # 异常：查询id为10的代办数据（不存在的id），返回404
-    resp = client.get('/todos/check-todoid',json={'id':10})
+    resp = client.get('/todos/check-todoid',params={'id':10})
 
     assert resp.status_code == 404
 
 def test_checktodos_nonumid(client):  # 异常：查询单条数据传入非数字，返回422
-    resp = client.get('/todos/check-todoid',json={'id':'hello'})
+    resp = client.get('/todos/check-todoid',params={'id':'hello'})
 
-    assert resp.status_code == 404
+    assert resp.status_code == 422
 
 
 
