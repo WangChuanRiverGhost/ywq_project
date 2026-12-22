@@ -1,5 +1,4 @@
 import time,os,re
-from turtle import title
 
 from crawler.spider import get_urls,scrape_html,parse_news_html
 
@@ -15,15 +14,29 @@ def get_data(num):  # 调用爬虫并返回表数据
     news = []  # news表数据
     crawlers = []  # crawler表数据
 
-    urls = get_urls(num)  # 爬取页面数量
+    items = get_urls(num)  # 爬取页面数量
 
     os.makedirs("data/cnstocl", exist_ok=True)
 
-    for url in urls:
+    for item in items:
+        url = item['url']
         new_url = url.replace("://m.", "://www.")
 
         text = scrape_html(new_url)
-        data = parse_news_html(text)
+        data = None
+        if text:
+            try:
+                data = parse_news_html(text)
+            except Exception:
+                data = None  # 详情页被 WAF 拦截/结构变化时走列表接口兜底
+
+        if data is None:  # 兜底：用列表接口已返回的标题、时间、摘要入库，保证爬虫稳定有数据
+            data = {
+                'title': item.get('title', ''),
+                'release_time': (item.get('pub_time') or '')[:16],
+                'source': '上海证券报·中国证券网',
+                'news_text': item.get('text', ''),
+            }
 
         # 【修复 A】用 new_url（已经是 www 开头）来提取路径
         path_body = new_url.replace("https://www.cnstock.com/", "")
@@ -66,3 +79,6 @@ def get_data(num):  # 调用爬虫并返回表数据
         time.sleep(5)
 
     return news,crawlers
+
+if __name__ == '__main__':
+    get_data(1)

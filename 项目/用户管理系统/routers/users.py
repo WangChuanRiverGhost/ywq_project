@@ -23,7 +23,7 @@ def get_db():
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-SECRET_KEY = "your-secret-key-keep-it-safe"   # 配置密钥
+SECRET_KEY = "your-secret-key-keep-it-safe-please-change-later-32bytes"   # 配置密钥（>=32 bytes 避免 InsecureKeyLengthWarning）
 ALGORITHM = "HS256" # 配置算法
 # 创建JWT
 def create_access_token(user_id: int, expires_minutes: int = 30) -> str: # 生成JWT

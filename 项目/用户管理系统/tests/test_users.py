@@ -19,7 +19,7 @@ def test_registeruser_repeat(client):  # 异常：重复注册用户，返回400
 
     resp = client.post("/users/register", json={"username": '张三',"password": 'qwe123!@#'})  # 发送请求，返回响应体
 
-    assert resp.status_code == 422
+    assert resp.status_code == 400
 
 @pytest.mark.parametrize('username,password',[
     ('','qqqqpi!23'),  # 异常：用户名为空

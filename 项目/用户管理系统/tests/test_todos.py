@@ -105,7 +105,7 @@ def test_edittodo_titleadone(client,db):  # 正常：修改代办标题和状态
 
 def test_edittodo_noexist(client):  # 异常：修改不存在的数据，返回404
 
-    resp = client.put(f'/todos/edit-todo/{8}',json={'todo_id':8,'status':'已完成'})
+    resp = client.put(f'/todos/edit-todo/{101}',json={'todo_id':101,'status':'已完成'})
 
     assert resp.status_code == 404
     
