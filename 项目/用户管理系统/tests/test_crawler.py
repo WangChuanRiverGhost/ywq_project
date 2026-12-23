@@ -36,13 +36,13 @@ def test_crawler_pagezero(client,page):  # 异常：page=0/非法参数,返回42
     assert resp.status_code == 422
 
 '''查找爬取数据测试'''
-def test_checkcrawler_all(client):  # 正常：查找两个表的所有数据，返回200，列表，列表不为空
+def test_checkcrawler_items(client):  # 正常：查找两个表的所有数据，返回200，列表，列表不为空
     resp = client.get('/crawler/items')
     assert resp.status_code == 200
     data = resp.json()
     assert isinstance(data,list)
 
-def test_checkcrawler_all(client):  # 正常：查找两个表的所有数据，返回200，列表，列表不为空
+def test_checkcrawler_news(client):  # 正常：查找两个表的所有数据，返回200，列表，列表不为空
     resp = client.get('/crawler/news')
     assert resp.status_code == 200
     data = resp.json()

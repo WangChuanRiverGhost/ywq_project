@@ -1,12 +1,13 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy.orm import sessionmaker
+from config import setting
 
 class Base(DeclarativeBase):
     pass
 
 engine = create_engine(
-    "mysql+pymysql://root:qwqA1B2C3@localhost:3306/user_management_te_st?charset=utf8mb4",
+    setting.database_url,
     echo=True,
     pool_size=5,
     max_overflow=10,

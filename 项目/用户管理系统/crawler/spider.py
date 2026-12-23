@@ -3,6 +3,9 @@ from bs4 import BeautifulSoup
 from requests.exceptions import RequestException,ConnectionError,Timeout,HTTPError
 import requests,json
 
+with open('crawler/cookie.txt','r',encoding='utf-8') as f:
+    cookie = f.read()
+
 url = "https://api.cnstock.com/fastNews/www/page"
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
@@ -10,6 +13,7 @@ HEADERS = {
     "cnstock-client-type": "01", 
     "Accept": "application/json", 
     "referer":"https://www.cnstock.com/",
+    "cookie":cookie
 }
 timestamp = time.time()
 def scrape_list_html(url,payload):  # 抓取列表页
