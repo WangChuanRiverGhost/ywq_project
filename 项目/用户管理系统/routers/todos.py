@@ -28,8 +28,8 @@ def get_todo(db=Depends(get_db)):
 
 @router.get("/check-todoid")  # 查询指定id任务
 def get_todo(id:int,db=Depends(get_db)):
-    rows = get_todo_by_id(db=db,select_id=id)
-    return {"message": rows}
+    row = get_todo_by_id(db=db,select_id=id)
+    return {"message": row}
 
 @router.get("/check-todo/not-finished")  # 查询未完成任务
 def get_not_finished_todo(db=Depends(get_db)):
@@ -45,7 +45,7 @@ def get_finished_todo(db=Depends(get_db)):
 @router.put("/edit-todo/{todo_id}")  # 修改代办状态
 def update_todo(update_todo:ToDoUPdate,db=Depends(get_db)):
     update_Todo(db=db,update_todo=update_todo)
-    return {"message": "状态修改完成"}
+    return {"message": "修改完成"}
 
 """删除代办"""
 @router.delete("/delete-todo/{todo_id}")  # 删除代办

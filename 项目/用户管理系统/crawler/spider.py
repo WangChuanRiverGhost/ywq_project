@@ -10,7 +10,6 @@ HEADERS = {
     "cnstock-client-type": "01", 
     "Accept": "application/json", 
     "referer":"https://www.cnstock.com/",
-    "Cookie": "acw_tc=781bad5f17962933253351866ea89b946551b920c1c744b0d2f2aeb5cad88e; acw_sc__v2=1234cf0d46-918053927c0c90d9f966394d3e8da0443191ccf0706c7f1540; Hm_lvt_0af9eb67ddb11a05f2e2a70e3db99f9e=1796293327; Hm_lpvt_0af9eb67ddb11a05f2e2a70e3db99f9e=1796293327; HMACCOUNT=2B78F402325AAD22; blackAndWhiteMode=0; tfstk=godrf1jAgbhrwViM7FfE7bxC5XfRa6o1ZBsC-eYhPgjuN7ZH3HxbNW1S2DJ2xnB5q0CWTB-DcBp5AYhE8ibuZuVh-S4JghPQN0HJ-W5Ctcis1fT-y6Cnf2hjFcIRJEjnlTj2VEZNtcisG9-P4cChNakHWEYcDw73KWx3nZbRmkVkxgX0mN7OtMxHxj4cRNzurWjniq7dmMfhtHYmuwscx6fHxEDLyMj_gNWo1BdF5IH5PTSMriPwkI7l-8Ll0WPegKWPjks4tWAVze_NPkFZdGvOVO62mjNPTEbeVitisS5cQdLC83lzZ_9DHQCWGczOUHSVIIWqio72gF9GkEkZuERF4OAl3yN5i_bHx9Jxb5_PNKWwaL3LmUx14dfJRPoWuOJVBZX088fWCFOdIQczXi6O83sXjfVVi9jzDkQcXYApUk2FEZQVfqu4PacavpMoIlwLpTpAuGg-yJedEZQVfqu4pJBJHZSsy4C.."  # 新增
 }
 timestamp = time.time()
 def scrape_list_html(url,payload):  # 抓取列表页
@@ -30,32 +29,38 @@ def scrape_list_html(url,payload):  # 抓取列表页
     except RequestException as e:
         print(f"请求发生未知错误: {e}")
 
-def parse_list_json(list_json,urls):  # 解析列表页
+def parse_list_json(list_json,items):  # 解析列表页
 
-    '''传入：列表页json；修改：添加路径至列表；返回：startTime'''
+    '''传入：列表页json；修改：添加每条新闻信息至列表；返回：startTime'''
     starttime = list_json['data']['pageInfo']['startTime']  # 获取startTime
     list_json = list_json['data']['pageInfo']['list']  # 获取每天的列表
 
     for news_day in list_json:  # 遍历每天
         new_message = news_day['timeList']
         for new in new_message:  # 遍历每条新闻
-            url=new['shareInfo']['shareUrl']  # 获取新闻路径
-            urls.append(url)  # 添加到路径列表
+            items.append({  # 保留详情页所需的 url，同时记录列表页已有信息用于兜底
+                'url': new['shareInfo']['shareUrl'],
+                'title': new.get('title', ''),
+                'pub_time': new.get('firstPubTime', ''),
+                'text': new.get('text', ''),
+            })
     return starttime
 
-def get_urls(num):  # 选定请求次数，获取要请求的url列表
+def get_urls(num):  # 选定请求次数，获取新闻信息列表
 
-    news_url = []  # 创建路径列表
+    items = []  # 创建新闻信息列表
     payload = {"nodeId": "10004", "startTime": timestamp, "pageSize": 20, "pageNum": 1}  # 创建请求参数
     for i in range(0,num):
         list_json = scrape_list_html(url,payload)  # 获取新闻的json数据
-        result = parse_list_json(list_json,news_url)  # 解析json数据，把路径添加到路径列表中，返回startTime
+        if not list_json:  # 列表接口请求失败时终止，避免 None 继续解析
+            break
+        result = parse_list_json(list_json,items)  # 解析json数据，把新闻信息添加到列表中，返回startTime
 
         payload["pageNum"] += 1  # 修改页码
         payload["startTime"] = result  # 修改startTime    
         time.sleep(3)
 
-    return news_url
+    return items
 
 def scrape_html(url):  # 抓取新闻内容页
     '''传入：目标网页路径；返回：html代码'''
@@ -111,4 +116,12 @@ def parse_news_html(html):  # 解析html代码
 
 if __name__ == "__main__":
 
-    pass
+    items = get_urls(1)
+    for item in items:
+        new_url = item['url'].replace("://m.", "://www.")
+
+        text = scrape_html(new_url)
+        data = parse_news_html(text)
+
+        print(new_url)
+        print(data['title'])

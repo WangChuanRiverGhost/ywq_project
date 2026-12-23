@@ -1,3 +1,4 @@
+from typing import Optional
 from pydantic import BaseModel
 
 class ToDoInDB(BaseModel):
@@ -6,4 +7,6 @@ class ToDoInDB(BaseModel):
     status: str
 
 class ToDoUPdate(ToDoInDB):
-    todo_id: int
+    todo_id: Optional[int] = None
+    title: Optional[str] = None
+    status: Optional[str] = None
